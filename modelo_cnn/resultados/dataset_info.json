@@ -1,0 +1,83 @@
+{
+  "dataset_source": "MRL Eye Dataset Completo Oficial (Media Research Lab, VSB-TUO — mrlEyes_2018_01)",
+  "url_fuente": "https://mrl.cs.vsb.cz/data/eyedataset/mrlEyes_2018_01.zip",
+  "total_imagenes": 84898,
+  "total_sujetos": 37,
+  "clases": [
+    "ojos_cerrados",
+    "ojos_abiertos"
+  ],
+  "atributos_reales": {
+    "con_lentes": 24001,
+    "sin_lentes": 60897,
+    "iluminacion_buena": 31268,
+    "iluminacion_baja": 53630
+  },
+  "sujetos_disjuntos_verificado": true,
+  "splits": {
+    "train": {
+      "total": 58971,
+      "porcentaje": 69.46,
+      "ojos_cerrados": 29267,
+      "ojos_abiertos": 29704,
+      "num_sujetos": 25,
+      "sujetos": [
+        "s0001",
+        "s0003",
+        "s0004",
+        "s0005",
+        "s0006",
+        "s0008",
+        "s0009",
+        "s0010",
+        "s0011",
+        "s0012",
+        "s0013",
+        "s0014",
+        "s0016",
+        "s0018",
+        "s0019",
+        "s0020",
+        "s0021",
+        "s0024",
+        "s0028",
+        "s0029",
+        "s0030",
+        "s0031",
+        "s0032",
+        "s0033",
+        "s0034"
+      ]
+    },
+    "validation": {
+      "total": 13328,
+      "porcentaje": 15.7,
+      "ojos_cerrados": 6430,
+      "ojos_abiertos": 6898,
+      "num_sujetos": 5,
+      "sujetos": [
+        "s0022",
+        "s0023",
+        "s0025",
+        "s0027",
+        "s0037"
+      ]
+    },
+    "test": {
+      "total": 12599,
+      "porcentaje": 14.84,
+      "ojos_cerrados": 6249,
+      "ojos_abiertos": 6350,
+      "num_sujetos": 7,
+      "sujetos": [
+        "s0002",
+        "s0007",
+        "s0015",
+        "s0017",
+        "s0026",
+        "s0035",
+        "s0036"
+      ]
+    }
+  }
+}

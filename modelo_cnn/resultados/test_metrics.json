@@ -1,0 +1,54 @@
+{
+  "total_imagenes_prueba": 12599,
+  "test_loss": 0.06747,
+  "test_accuracy": 0.97555,
+  "test_accuracy_pct": 97.56,
+  "precision_macro": 0.97555,
+  "recall_macro": 0.97557,
+  "f1_macro": 0.97555,
+  "roc_auc_fatiga": 0.99769,
+  "latencia_inferencia_ms_por_frame_2_ojos": 13.21,
+  "matriz_confusion": {
+    "etiquetas": [
+      "ojos_cerrados",
+      "ojos_abiertos"
+    ],
+    "valores": [
+      [
+        6109,
+        140
+      ],
+      [
+        168,
+        6182
+      ]
+    ]
+  },
+  "reporte_por_clase": {
+    "ojos_cerrados": {
+      "precision": 0.9732356221124742,
+      "recall": 0.9775964154264682,
+      "f1-score": 0.975411144818777,
+      "support": 6249.0
+    },
+    "ojos_abiertos": {
+      "precision": 0.9778551091426764,
+      "recall": 0.9735433070866142,
+      "f1-score": 0.9756944444444444,
+      "support": 6350.0
+    },
+    "accuracy": 0.9755536153662989,
+    "macro avg": {
+      "precision": 0.9755453656275752,
+      "recall": 0.9755698612565412,
+      "f1-score": 0.9755527946316107,
+      "support": 12599.0
+    },
+    "weighted avg": {
+      "precision": 0.9755638817078217,
+      "recall": 0.9755536153662989,
+      "f1-score": 0.9755539301686451,
+      "support": 12599.0
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "nombre_modelo": "FatigueEyeCNN",
+  "framework": "TensorFlow 2.21.0 / Keras 3.15.1",
+  "input_shape": [
+    48,
+    48,
+    1
+  ],
+  "preprocesamiento": "Escala de grises + CLAHE (clipLimit=2.0, tileGridSize=4x4) + Resize 48x48 + Normalizacion [0,1]",
+  "clases": [
+    "ojos_cerrados",
+    "ojos_abiertos"
+  ],
+  "clases_legibles": {
+    "0": "Ojos Cerrados (Fatiga / Microsueno)",
+    "1": "Ojos Abiertos (Conductor Alerta)"
+  },
+  "hiperparametros": {
+    "batch_size": 128,
+    "epocas_maximas": 18,
+    "epocas_ejecutadas": 17,
+    "mejor_epoca": 11,
+    "learning_rate_inicial": 0.0012,
+    "optimizador": "Adam",
+    "funcion_perdida": "SparseCategoricalCrossentropy",
+    "semilla": 42
+  },
+  "parametros_totales": 207546,
+  "datos_entrenamiento": 58971,
+  "datos_validacion": 13328,
+  "tiempo_entrenamiento_seg": 1097.96,
+  "metricas_mejor_epoca": {
+    "train_loss": 0.09363,
+    "train_accuracy": 0.97102,
+    "val_loss": 0.16336,
+    "val_accuracy": 0.94215
+  },
+  "archivos_exportados": {
+    "keras": {
+      "ruta": "modelo_fatiga_cnn.keras",
+      "tamano_mb": 2.46
+    },
+    "h5": {
+      "ruta": "modelo_fatiga_cnn.h5",
+      "tamano_mb": 2.47
+    }
+  }
+}

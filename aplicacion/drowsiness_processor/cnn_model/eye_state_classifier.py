@@ -72,7 +72,7 @@ def cargar_modelo_cnn(ruta_modelo: Optional[str | Path] = None) -> Tuple[keras.M
 
 def preprocesar_roi_ocular(roi_bgr: np.ndarray, img_size: int = IMG_SIZE) -> np.ndarray:
     """
-    Convierte un recorte ocular (BGR o gris) al tensor normalizado (64, 64, 1)
+    Convierte un recorte ocular (BGR o gris) al tensor normalizado (48, 48, 1)
     aplicando ecualizacion adaptativa CLAHE para robustez ante iluminacion.
     """
     if roi_bgr is None or roi_bgr.size == 0:
@@ -209,7 +209,7 @@ def predecir_imagen_ocular_individual(
 ) -> dict[str, Any]:
     """
     Clasifica directamente una imagen de un solo ojo (util para pruebas rapidas
-    con imagenes del conjunto de pruebas MRL Eye en la interfaz Web).
+    con imagenes del conjunto de pruebas MRL Eye en la interfaz de Escritorio).
     """
     t0 = time.perf_counter()
     img_size = _obtener_img_size(modelo)

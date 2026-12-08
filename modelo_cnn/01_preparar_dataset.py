@@ -236,7 +236,6 @@ def main():
     dataset_dir = base_dir.parent.parent / "dataset_imagenes"
     results_dir = base_dir / "resultados"
     cache_candidates = [
-        Path(r"C:\Users\eduar\.gemini\antigravity\brain\6ae0adc9-fde2-4e8e-8d99-2d0e3ce71252\scratch\mrlEyes_2018_01.zip"),
         base_dir.parent.parent / "mrlEyes_2018_01.zip",
     ]
     zip_path = obtener_zip_mrl(cache_candidates)

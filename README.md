@@ -1,5 +1,7 @@
 # DriveGuard CNN — Sistema de Detección de Fatiga en Conductores con Redes Neuronales Convolucionales
 
+**Grupo:** `7°A` · **Carrera/Materia:** `TIID — Unidad 3` · **Equipo:** `Equipo 2` · **Entregable:** `7A-TIID-U3-Equipo2_v1.zip`
+
 Aplicación de **Escritorio nativa (`PySide6`)** basada en una **Red Neuronal Convolucional (CNN) diseñada y entrenada desde cero (`FatigueEyeCNN`)** en TensorFlow/Keras sobre el **MRL Eye Dataset completo oficial (84,898 imágenes reales de 37 sujetos)**, integrada con extracción de puntos clave faciales y manuales (**MediaPipe Tasks Vision 1.2**) para detectar en tiempo real signos de fatiga y somnolencia al volante (parpadeos, **microsueños**, bostezos, cabeceos y frotamiento de ojos), disparando alertas visuales y una alerta de voz neuronal cálida en español (**`"¡Oye, levántate! Mantén los ojos en el camino."`**).
 
 ---
@@ -37,7 +39,7 @@ deteccion-de-fatiga-en-conductores/
 │   ├── entrenamiento_cnn.ipynb       # Jupyter Notebook reproducible del pipeline CNN
 │   ├── graficas/                     # Gráficas de épocas-error, precisión, matriz de confusión, ROC y diagramas
 │   └── resultados/                   # training_history.csv, test_metrics.json, model_summary.txt
-├── presentacion/                     # Presentación ejecutiva del caso (diapositivas en PDF generadas en NotebookLM)
+├── presentacion/                     # Presentación ejecutiva del caso (diapositivas en PDF)
 │   └── Presentacion_Deteccion_Fatiga_CNN.pdf
 ├── requirements.txt                  # Dependencias con versiones exactas
 └── README.md                         # Documentación técnica completa
@@ -85,8 +87,9 @@ El repositorio base original (`deteccion-de-fatiga-en-conductores`) **no entrena
 | **Pandas** | `3.0.6` | Datos | Lectura y análisis del historial de entrenamiento (`training_history.csv`). |
 | **Pillow** | `12.3.0` | Imágenes | Soporte auxiliar de lectura y manipulación de imágenes. |
 | **PySide6 (`PySide6_Essentials`)** | `6.12.0` | App de Escritorio | Interfaz gráfica nativa de escritorio (`aplicacion/desktop_app.py`). |
+| **sounddevice** | `0.5.6` | Audio | Reproducción de baja latencia de la alerta sonora cálida (`aplicacion/alerts/levantate.wav`). |
 | **Jupyter Notebook** | `7.6.3` | Documentación / ML | Cuaderno interactivo reproducible (`modelo_cnn/entrenamiento_cnn.ipynb`). |
-| **Google NotebookLM** | Web | Presentación | Generación de las diapositivas ejecutivas en PDF basadas en la fuente técnica y gráficas reales del proyecto. |
+| **Google NotebookLM** | Web | Presentación | Generación de las diapositivas ejecutivas en PDF (`presentacion/Presentacion_Deteccion_Fatiga_CNN.pdf`). |
 
 ---
 
@@ -163,7 +166,7 @@ flowchart LR
 | **Precisión / Recall / F1 — `ojos_cerrados` (Fatiga)** | `97.32%` / `97.76%` / `97.54%` |
 | **Precisión / Recall / F1 — `ojos_abiertos` (Alerta)** | `97.79%` / `97.35%` / `97.57%` |
 | **ROC-AUC (Detección de Fatiga)** | **0.9977** |
-| **Latencia de inferencia (2 ojos / frame en CPU)** | **~13–15 ms** (~65 FPS teóricos) |
+| **Latencia de inferencia (2 ojos / frame en CPU)** | **13.21 ms** (~75 FPS teóricos) |
 
 | Matriz de Confusión (12,599 pruebas) | Curva ROC (12,599 pruebas) |
 | :---: | :---: |
@@ -239,8 +242,8 @@ flowchart TD
     M["2. Detección Facial y Manual\n(MediaPipe FaceLandmarker 478 pts + HandLandmarker 21 pts)"]
     R["3. Recorte de ROI Ocular\n(Ojo Derecho e Izquierdo con margen 22%)"]
     P["4. Preprocesamiento\n(Grises → CLAHE 4×4 → Resize 48×48 → Norm [0,1])"]
-    I["5. Inferencia por Lote en FatigueEyeCNN\n(Batch 2×48×48×1 → P(Cerrado), P(Abierto) en ~15 ms)"]
-    T["6. Motor Temporal de Fatiga\n(Parpadeo, Microsueño ≥1.5s, Bostezo, Cabeceo, Frotar ojo)"]
+    I["5. Inferencia por Lote en FatigueEyeCNN\n(Batch 2×48×48×1 → P(Cerrado), P(Abierto) en ~13.2 ms)"]
+    T["6. Motor Temporal de Fatiga\n(Parpadeo, Microsueño ≥1.0s, Bostezo ≥1.5s, Cabeceo ≥1.0s, Frotar ojo ≥0.6s)"]
     V["7. Visualización PySide6 + Alerta Sonora\n(Cajas ROI, Malla HUD, Voz cálida WAV y Reportes CSV/JSON)"]
 
     C --> M --> R --> P --> I --> T --> V
@@ -254,6 +257,7 @@ def extraer_roi_ojo_desde_landmarks(
     imagen_bgr: np.ndarray,
     puntos_ojo: list[list[int]],
     factor_margen: float = 0.22,
+    roll_deg: float = 0.0,
 ) -> Tuple[Optional[np.ndarray], Optional[Tuple[int, int, int, int]]]:
     if not puntos_ojo or imagen_bgr is None or imagen_bgr.size == 0:
         return None, None
@@ -277,7 +281,20 @@ def extraer_roi_ojo_desde_landmarks(
     if (x2 - x1) < 10 or (y2 - y1) < 10:
         return None, None
 
-    roi = imagen_bgr[y1:y2, x1:x2]
+    if abs(roll_deg) >= 5.0:
+        lado_int = max(16, int(round(lado)))
+        rot_m = cv2.getRotationMatrix2D((cx, cy), roll_deg, 1.0)
+        rot_m[0, 2] += (lado_int / 2.0) - cx
+        rot_m[1, 2] += (lado_int / 2.0) - cy
+        roi = cv2.warpAffine(
+            imagen_bgr,
+            rot_m,
+            (lado_int, lado_int),
+            flags=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_REPLICATE,
+        )
+    else:
+        roi = imagen_bgr[y1:y2, x1:x2]
     return roi, (x1, y1, x2, y2)
 ```
 
@@ -349,17 +366,27 @@ def frame_processing(self, face_image: np.ndarray):
 
     if control_process:
         eyes_dict = key_points.get("eyes", {})
+        roll_deg = float(eyes_dict.get("roll_deg", 0.0))
         roi_der, box_der = extraer_roi_ojo_desde_landmarks(
-            face_image, eyes_dict.get("right_contour", [])
+            face_image, eyes_dict.get("right_contour", []), roll_deg=roll_deg
         )
         roi_izq, box_izq = extraer_roi_ojo_desde_landmarks(
-            face_image, eyes_dict.get("left_contour", [])
+            face_image, eyes_dict.get("left_contour", []), roll_deg=roll_deg
         )
 
         cnn_result = self.cnn_classifier.classify_eyes(roi_der, roi_izq)
 
         points_processed = self.points_processing.main(key_points)
         drowsiness_features = self.features_processing.main(points_processed, cnn_result=cnn_result)
+
+        fm_state = drowsiness_features.get("flicker_and_micro_sleep") or {}
+        eyes_closed_fused = bool(fm_state.get("eyes_closed", False))
+        ear_avg = float(eyes_dict.get("ear_avg", 0.30))
+        ear_score = max(0.0, min(1.0, (0.265 - ear_avg) / 0.095))
+        p_cnn = float(cnn_result.get("prob_cerrado_promedio", 0.0))
+        prob_combinada = max(p_cnn, ear_score) if eyes_closed_fused else min(p_cnn, max(ear_score, p_cnn * 0.6))
+        cnn_result["ambos_ojos_cerrados_fusion"] = eyes_closed_fused
+        cnn_result["prob_cierre_combinada"] = round(prob_combinada, 4)
 
         sketch = self.visualizer.visualize_all_reports(sketch, drowsiness_features, box_der, box_izq)
         annotated = self.visualizer.visualize_all_reports(annotated, drowsiness_features, box_der, box_izq)
@@ -368,6 +395,13 @@ def frame_processing(self, face_image: np.ndarray):
         self.json_report = self.reports.generate_json_report(drowsiness_features)
         self.last_telemetry = self.build_realtime_telemetry(True, drowsiness_features, cnn_result)
     else:
+        self.visualizer.draw_report_text(
+            annotated,
+            "Sin rostro detectado - Acerquese a la camara",
+            (16, 34),
+            (0, 210, 255),
+            scale=0.6,
+        )
         self.last_telemetry = self.build_realtime_telemetry(False, None, None)
 
     self.last_annotated = annotated
@@ -402,7 +436,9 @@ python desktop_app.py
    - A la izquierda verá el video en tiempo real con las cajas oculares en verde (`Abierto`) o rojo (`Cerrado`) y la probabilidad de la CNN.
    - A la derecha verá la malla facial de 478 puntos con el HUD de conteos (`Parpadeos`, `Microsueños`, `Bostezos`, `Cabeceos` y `Frotar ojos`).
    - Un parpadeo breve (~0.1–0.4 s) solo suma `+1 parpadeo`; mantener ambos ojos cerrados o la cabeza inclinada **≥ 1.0 segundo** (con periodo de gracia de `0.20 s`) activa el banner rojo de **Alerta Crítica** y reproduce la voz cálida **`"¡Levántate!"`**.
-3. **Detener:** haga clic en **`Detener`** para finalizar la sesión y liberar la cámara.
+3. **Analizar una imagen desde disco:** haga clic en **`Analizar Imagen (CNN)`** para seleccionar una fotografía de rostro o un recorte ocular del conjunto `test/` y ver la clasificación, probabilidad y latencia en milisegundos.
+4. **Probar alerta sonora:** haga clic en **`Probar Voz`** para verificar la salida de audio (`alerts/levantate.wav`).
+5. **Detener:** haga clic en **`Detener`** para finalizar la sesión y liberar la cámara.
 
 ### 3. *(Opcional)* Reproducir el entrenamiento y evaluación sobre las 84,898 imágenes
 ```powershell

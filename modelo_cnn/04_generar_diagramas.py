@@ -161,7 +161,7 @@ def generar_diagrama_flujo_aplicacion(out_dir: Path, latency_ms: float = 14.0) -
     )
 
     fila1 = [
-        ("1. Captura de Imagen", "Cámara Web / Video\no Imagen local\n(OpenCV CAP_DSHOW)\nFrame BGR 640×480", "#0284c7", "#e0f2fe"),
+        ("1. Captura de Imagen", "Cámara Web / Video\no Imagen local\n(OpenCV MSMF/DSHOW)\nFrame BGR 640×480", "#0284c7", "#e0f2fe"),
         ("2. Detección Facial", "MediaPipe Tasks 1.2\n478 puntos faciales\n+ 21 puntos manos\n(Contornos oculares)", "#2563eb", "#dbeafe"),
         ("3. Extracción de ROI", "Recorte Ojo Izquierdo\ny Ojo Derecho\nGrises + CLAHE\nResize 48×48×1 [0,1]", "#4f46e5", "#e0e7ff"),
         ("4. Inferencia CNN", f"modelo_fatiga_cnn.keras\nBatch de 2 ojos\nP(Cerrado), P(Abierto)\n~{latency_ms:.1f} ms/frame (CPU)", "#7c3aed", "#ede9fe"),
@@ -182,7 +182,7 @@ def generar_diagrama_flujo_aplicacion(out_dir: Path, latency_ms: float = 14.0) -
     fila2 = [
         ("7. Interfaz y Reportes", "App Escritorio (PySide6)\nSelector de cámara\nAnálisis de imagen local\nReportes CSV / JSON", "#059669", "#d1fae5"),
         ("6. Visualización HUD", "Malla facial + cajas ROI\nBarra P(Cerrado) CNN\nNivel de fatiga en vivo\nEstado de cada evento", "#0d9488", "#ccfbf1"),
-        ("5. Motor Temporal y Alerta", "Parpadeo (CNN)\nMicrosueño ≥1.5s → Alerta\nVoz cálida neuronal (WAV)\nBostezo · Cabeceo · Manos", "#dc2626", "#fee2e2"),
+        ("5. Motor Temporal y Alerta", "Parpadeo (CNN)\nMicrosueño ≥1.0s → Alerta\nVoz cálida neuronal (WAV)\nBostezo · Cabeceo · Manos", "#dc2626", "#fee2e2"),
     ]
 
     w2, h2, gap2 = 4.65, 2.15, 0.57

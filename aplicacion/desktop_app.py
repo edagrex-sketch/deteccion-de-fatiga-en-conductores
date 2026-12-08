@@ -8,8 +8,8 @@ Permite:
 - Seleccionar camara (0 Laptop, 1 Externa, 2 Camo Studio)
 - Ejecutar inferencia en tiempo real con el modelo CNN exportado (FatigueEyeCNN)
 - Visualizar simultaneamente video anotado con cajas ROI + malla facial HUD
-- Disparar alerta sonora en espanol ("¡Levantate!") al detectar microsueño >= 1.5s
-- Evaluar imagenes estaticas locales (rostros o recortes oculares) desde disco
+- Disparar alerta sonora en espanol ("¡Levantate!") al detectar microsueño o cabeceo >= 1.0s
+- Evaluar imagenes estaticas locales (rostros o recortes oculares) desde disco y probar la alerta de voz
 """
 
 import os
@@ -220,9 +220,19 @@ class FatigueDesktopWindow(QMainWindow):
         self.btn_stop.setStyleSheet("background-color: #dc2626;")
         self.btn_stop.clicked.connect(self.stop_camera)
 
+        self.btn_analyze_img = QPushButton("Analizar Imagen (CNN)")
+        self.btn_analyze_img.setStyleSheet("background-color: #0d9488;")
+        self.btn_analyze_img.clicked.connect(self.analyze_image_dialog)
+
+        self.btn_test_voice = QPushButton("Probar Voz")
+        self.btn_test_voice.setStyleSheet("background-color: #475569;")
+        self.btn_test_voice.clicked.connect(lambda: self.voice_alert.trigger(force=True))
+
         controls.addWidget(self.cam_combo)
         controls.addWidget(self.btn_start)
         controls.addWidget(self.btn_stop)
+        controls.addWidget(self.btn_analyze_img)
+        controls.addWidget(self.btn_test_voice)
         controls.addStretch()
         root.addLayout(controls)
 
@@ -375,10 +385,15 @@ class FatigueDesktopWindow(QMainWindow):
         )
         if not path:
             return
-        img = cv2.imread(path)
+        try:
+            img = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
+        except Exception:
+            img = None
         if img is None:
             QMessageBox.warning(self, "Error", "No se pudo leer la imagen seleccionada.")
             return
+        if self.cap is not None:
+            self.stop_camera()
         res = self.detector.analyze_static_image(img)
         self.lbl_cam.setPixmap(bgr_to_pixmap(res["annotated_image"]))
         self.lbl_sketch.setPixmap(bgr_to_pixmap(res["sketch_image"]))
